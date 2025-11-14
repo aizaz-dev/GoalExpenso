@@ -1,30 +1,45 @@
 import React from "react";
-import { View, Text } from "react-native";
+import { View, Text, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-
-const colors = {
-  background: "#F9FAFB",
-  text: "#111827",
-  textMuted: "#6B7280",
-  primary: "#23D2B0",
-};
+import { useTheme } from "../../contexts/ThemeContext";
+import { FONT_SIZES, SPACING } from "../../constants/theme";
 
 export default function Wallet() {
+  const { colors: COLORS } = useTheme();
+
+  const styles = StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: COLORS.background,
+      alignItems: "center",
+      justifyContent: "center",
+      paddingHorizontal: SPACING.xl,
+    },
+    icon: {
+      marginBottom: SPACING.lg,
+    },
+    title: {
+      fontSize: FONT_SIZES.xxl,
+      fontWeight: "700",
+      color: COLORS.text,
+      marginBottom: SPACING.xs,
+    },
+    subtitle: {
+      fontSize: FONT_SIZES.lg,
+      color: COLORS.textSecondary,
+    },
+  });
+
   return (
-    <View
-      style={{
-        flex: 1,
-        backgroundColor: colors.background,
-        alignItems: "center",
-        justifyContent: "center",
-        paddingHorizontal: 20,
-      }}
-    >
-      <Ionicons name="wallet-outline" size={64} color={colors.primary} style={{ marginBottom: 16 }} />
-      <Text style={{ fontSize: 22, fontWeight: "700", color: colors.text, marginBottom: 6 }}>
-        Wallet
-      </Text>
-      <Text style={{ fontSize: 16, color: colors.textMuted }}>💳 Coming Soon</Text>
+    <View style={styles.container}>
+      <Ionicons 
+        name="wallet-outline" 
+        size={64} 
+        color={COLORS.primary} 
+        style={styles.icon} 
+      />
+      <Text style={styles.title}>Wallet</Text>
+      <Text style={styles.subtitle}>💳 Coming Soon</Text>
     </View>
   );
 }

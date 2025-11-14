@@ -1,293 +1,326 @@
-import React, { useState } from "react";
-import { View, Text, Dimensions, ScrollView, TouchableOpacity } from "react-native";
+import React, { useState, useEffect } from "react";
+import { View, Text, Dimensions, ScrollView, TouchableOpacity, ActivityIndicator } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { LineChart } from "react-native-chart-kit";
 import { Ionicons } from "@expo/vector-icons";
-import colors from "../../constants/colors";
+import { useGoals } from "../../hooks/useGoals";
+import { useAuth } from "../../contexts/AuthContext";
+import { useTheme } from "../../contexts/ThemeContext";
+import { FormatUtils } from "../../utils/format";
+import { SPACING, FONT_SIZES, BORDER_RADIUS } from "../../constants/theme";
 
 const screenWidth = Dimensions.get("window").width;
 
 export default function GoalProgressScreen() {
-  // --- state to manage active range ---
+  const { userProfile } = useAuth();
+  const { colors: COLORS, isDark } = useTheme();
+  const { goals, loading, stats } = useGoals();
   const [activeRange, setActiveRange] = useState("6M");
 
-  // --- chart data variations ---
-  const chartDataSets = {
-    "6M": {
-      labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
-      data: [6000, 6900, 6200, 6500, 6000, 7250],
-      value: "$8,150",
-      change: "+$1,850",
+  // Dynamic styles based on theme
+  const styles = {
+    statCard: {
+      flex: 1,
+      backgroundColor: COLORS.surface,
+      borderRadius: BORDER_RADIUS.lg,
+      padding: SPACING.lg,
+      alignItems: "center",
+      marginRight: SPACING.sm,
+      borderWidth: 1,
+      borderColor: COLORS.border,
+      shadowColor: "#000",
+      shadowOpacity: isDark ? 0.3 : 0.05,
+      shadowRadius: 3,
+      elevation: 1,
     },
-    "1Y": {
-      labels: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-      data: [5200, 5600, 5900, 6400, 7200, 8150],
-      value: "$8,150",
-      change: "+$2,950",
+    cardLabel: { fontSize: FONT_SIZES.sm, color: COLORS.textSecondary, marginBottom: SPACING.xs },
+    cardValue: { fontSize: FONT_SIZES.xxl, fontWeight: "700", color: COLORS.text },
+    cardChange: { color: COLORS.textMuted, fontSize: FONT_SIZES.xs, marginTop: SPACING.xs },
+    chartCard: {
+      backgroundColor: COLORS.surface,
+      borderRadius: BORDER_RADIUS.lg,
+      padding: SPACING.lg,
+      marginBottom: SPACING.lg,
+      borderColor: COLORS.border,
+      borderWidth: 1,
+      shadowColor: "#000",
+      shadowOpacity: isDark ? 0.3 : 0.05,
+      shadowRadius: 3,
+      elevation: 1,
     },
-    All: {
-      labels: ["2020", "2021", "2022", "2023", "2024", "2025"],
-      data: [2000, 4000, 5500, 7000, 7600, 8150],
-      value: "$8,150",
-      change: "+$6,150",
+    chartTitle: { fontSize: FONT_SIZES.lg, fontWeight: "700", color: COLORS.text },
+    chartValue: {
+      fontSize: FONT_SIZES.xxl,
+      fontWeight: "700",
+      color: COLORS.text,
     },
+    chartSub: { fontSize: FONT_SIZES.sm, color: COLORS.textMuted, marginTop: 2 },
+    dot: { width: 12, height: 12, borderRadius: 6, marginRight: SPACING.sm },
+    legendRow: { 
+      flexDirection: "row", 
+      alignItems: "center", 
+      marginVertical: SPACING.xs,
+      paddingVertical: SPACING.xs,
+    },
+    legendText: { color: COLORS.text, fontSize: FONT_SIZES.sm },
   };
 
-  const current = chartDataSets[activeRange];
+  // Calculate category distribution
+  const getCategoryDistribution = () => {
+    const categoryTotals = {};
+    goals.forEach((goal) => {
+      const cat = goal.category || 'other';
+      if (!categoryTotals[cat]) {
+        categoryTotals[cat] = 0;
+      }
+      categoryTotals[cat] += Number(goal.collected_amount);
+    });
+
+    const total = Object.values(categoryTotals).reduce((sum, val) => sum + val, 0);
+    
+    return Object.entries(categoryTotals)
+      .map(([category, amount]) => ({
+        category,
+        amount,
+        percentage: total > 0 ? ((amount / total) * 100).toFixed(1) : 0,
+      }))
+      .sort((a, b) => b.amount - a.amount)
+      .slice(0, 5); // Top 5 categories
+  };
+
+  // Calculate savings over time (mock data for now - would need transaction history)
+  const getSavingsChartData = () => {
+    // This is mock data - in a real app, you'd get this from transaction history
+    const mockData = {
+      "6M": {
+        labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+        data: Array(6).fill(0).map((_, i) => stats.totalCollected * ((i + 1) / 6)),
+        value: stats.totalCollected,
+        change: stats.totalCollected * 0.2,
+      },
+      "1Y": {
+        labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+        data: Array(12).fill(0).map((_, i) => stats.totalCollected * ((i + 1) / 12)),
+        value: stats.totalCollected,
+        change: stats.totalCollected * 0.35,
+      },
+      All: {
+        labels: ["Start", "", "", "", "", "Now"],
+        data: [0, stats.totalCollected * 0.2, stats.totalCollected * 0.4, stats.totalCollected * 0.6, stats.totalCollected * 0.8, stats.totalCollected],
+        value: stats.totalCollected,
+        change: stats.totalCollected,
+      },
+    };
+    return mockData[activeRange];
+  };
+
+  const categoryData = getCategoryDistribution();
+  const chartData = getSavingsChartData();
+  const completionRate = stats.completionRate || 0;
+
+  if (loading) {
+    return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.background, justifyContent: 'center', alignItems: 'center' }}>
+        <ActivityIndicator size="large" color={COLORS.primary} />
+      </SafeAreaView>
+    );
+  }
 
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: colors.background }}
-      contentContainerStyle={{
-        paddingHorizontal: 20,
-        paddingTop: 60,
-        paddingBottom: 40,
-      }}
-      showsVerticalScrollIndicator={false}
-    >
-      {/* Header */}
-      <View
-        style={{
-          flexDirection: "row",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: 25,
+    <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.background }}>
+      <ScrollView
+        contentContainerStyle={{
+          paddingHorizontal: SPACING.lg,
+          paddingTop: SPACING.md,
+          paddingBottom: 40,
         }}
+        showsVerticalScrollIndicator={false}
       >
-        <Ionicons name="arrow-back" size={22} color={colors.text} />
-        <Text style={{ fontSize: 18, fontWeight: "700", color: colors.text }}>
-          Goal Progress
-        </Text>
-        <Ionicons name="ellipsis-vertical" size={18} color={colors.textMuted} />
-      </View>
-
-      {/* Top Stats */}
-      <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 20 }}>
-        <View style={styles.statCard}>
-          <Text style={styles.cardLabel}>Total Saved</Text>
-          <Text style={styles.cardValue}>$8,150</Text>
-          <Text style={styles.cardChange}>+5.2%</Text>
-        </View>
-        <View style={[styles.statCard, { marginRight: 0 }]}>
-          <Text style={styles.cardLabel}>% Towards Goal</Text>
-          <Text style={styles.cardValue}>81%</Text>
-          <Text style={styles.cardChange}>+2.1%</Text>
-        </View>
-      </View>
-
-      {/* Savings Over Time */}
-      <View style={styles.chartCard}>
+        {/* Header */}
         <View
           style={{
             flexDirection: "row",
             justifyContent: "space-between",
             alignItems: "center",
-            marginBottom: 12,
+            marginBottom: SPACING.xl,
           }}
         >
-          <Text style={styles.chartTitle}>Savings Over Time</Text>
-
-          {/* Range Buttons */}
-          <View style={{ flexDirection: "row", gap: 8 }}>
-            {["6M", "1Y", "All"].map((label) => (
-              <TouchableOpacity
-                key={label}
-                onPress={() => setActiveRange(label)}
-                style={{
-                  backgroundColor: activeRange === label ? "#D6FFF5" : colors.surface,
-                  borderRadius: 10,
-                  paddingHorizontal: 10,
-                  paddingVertical: 4,
-                }}
-              >
-                <Text
-                  style={{
-                    fontSize: 12,
-                    fontWeight: "600",
-                    color: activeRange === label ? colors.primary : colors.textMuted,
-                  }}
-                >
-                  {label}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
+          <Text style={{ fontSize: FONT_SIZES.xl, fontWeight: "700", color: COLORS.text }}>
+            Statistics
+          </Text>
         </View>
 
-        <Text style={styles.chartValue}>{current.value}</Text>
-        <Text style={styles.chartSub}>
-          Last {activeRange} <Text style={{ color: "green" }}>{current.change}</Text>
-        </Text>
-
-        {/* Chart */}
-        <LineChart
-          data={{
-            labels: current.labels,
-            datasets: [{ data: current.data }],
-          }}
-          width={screenWidth - 60}
-          height={200}
-          withInnerLines={false}
-          withOuterLines={false}
-          chartConfig={{
-            backgroundColor: colors.surface,
-            backgroundGradientFrom: colors.surface,
-            backgroundGradientTo: colors.surface,
-            color: () => colors.primary,
-            labelColor: () => colors.textMuted,
-            strokeWidth: 3,
-            decimalPlaces: 0,
-            propsForDots: { r: "0" },
-          }}
-          bezier
-          style={{ marginTop: 10, borderRadius: 16 }}
-        />
-      </View>
-
-      {/* Category Distribution */}
-      <View style={styles.chartCard}>
-        <Text style={[styles.chartTitle, { marginBottom: 10 }]}>Category Distribution</Text>
-
-        <View style={{ alignItems: "center" }}>
-          <View
-            style={{
-              width: 160,
-              height: 160,
-              borderRadius: 80,
-              borderWidth: 12,
-              borderColor: "#00E0B8",
-              justifyContent: "center",
-              alignItems: "center",
-              position: "relative",
-            }}
-          >
-            <View
-              style={{
-                position: "absolute",
-                width: 160,
-                height: 160,
-                borderRadius: 80,
-                borderTopColor: "#A78BFA",
-                borderRightColor: "#A78BFA",
-                borderLeftColor: "transparent",
-                borderBottomColor: "transparent",
-                borderWidth: 12,
-                transform: [{ rotateZ: "120deg" }],
-              }}
-            />
-            <View
-              style={{
-                position: "absolute",
-                width: 160,
-                height: 160,
-                borderRadius: 80,
-                borderTopColor: "#FB923C",
-                borderRightColor: "#FB923C",
-                borderLeftColor: "transparent",
-                borderBottomColor: "transparent",
-                borderWidth: 12,
-                transform: [{ rotateZ: "200deg" }],
-              }}
-            />
-            <Text style={{ fontWeight: "700", fontSize: 18, color: colors.text }}>
-              $8.1k
+        {/* Top Stats */}
+        <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: SPACING.lg }}>
+          <View style={styles.statCard}>
+            <Text style={styles.cardLabel}>Total Saved</Text>
+            <Text style={styles.cardValue}>
+              {FormatUtils.formatCurrency(stats.totalCollected, userProfile?.currency_code)}
+            </Text>
+            <Text style={styles.cardChange}>
+              {stats.activeGoals} active goals
             </Text>
           </View>
-
-          <View style={{ marginTop: 20 }}>
-            <View style={styles.legendRow}>
-              <View style={[styles.dot, { backgroundColor: "#00E0B8" }]} />
-              <Text style={styles.legendText}>Paycheck — 60%</Text>
-            </View>
-            <View style={styles.legendRow}>
-              <View style={[styles.dot, { backgroundColor: "#A78BFA" }]} />
-              <Text style={styles.legendText}>Side Hustle — 25%</Text>
-            </View>
-            <View style={styles.legendRow}>
-              <View style={[styles.dot, { backgroundColor: "#FB923C" }]} />
-              <Text style={styles.legendText}>Gift — 15%</Text>
-            </View>
+          <View style={[styles.statCard, { marginRight: 0 }]}>
+            <Text style={styles.cardLabel}>% Towards Goals</Text>
+            <Text style={styles.cardValue}>{completionRate.toFixed(0)}%</Text>
+            <Text style={styles.cardChange}>
+              {stats.completedGoals} completed
+            </Text>
           </View>
         </View>
-      </View>
 
-      {/* Encouragement Card */}
-      <View
-        style={{
-          backgroundColor: "#CFFAF3",
-          padding: 20,
-          borderRadius: 16,
-          alignItems: "center",
-          marginBottom: 40,
-        }}
-      >
-        <Ionicons name="star-outline" size={28} color={colors.primary} />
-        <Text
-          style={{
-            fontSize: 16,
-            fontWeight: "700",
-            color: colors.text,
-            marginTop: 8,
-          }}
-        >
-          You’re doing great!
-        </Text>
-        <Text
-          style={{
-            color: colors.textMuted,
-            fontSize: 13,
-            textAlign: "center",
-            marginTop: 4,
-            marginBottom: 12,
-          }}
-        >
-          Keep up the consistent saving!
-        </Text>
+        {/* Savings Over Time */}
+        <View style={styles.chartCard}>
+          <View
+            style={{
+              flexDirection: "row",
+              justifyContent: "space-between",
+              alignItems: "center",
+              marginBottom: SPACING.md,
+            }}
+          >
+            <Text style={styles.chartTitle}>Savings Over Time</Text>
 
-        <TouchableOpacity
-          style={{
-            backgroundColor: colors.primary,
-            paddingHorizontal: 22,
-            paddingVertical: 8,
-            borderRadius: 20,
-          }}
-        >
-          <Text style={{ color: "#FFF", fontWeight: "600" }}>View Tips</Text>
-        </TouchableOpacity>
-      </View>
-    </ScrollView>
+            {/* Range Buttons */}
+            <View style={{ flexDirection: "row", gap: 8 }}>
+              {["6M", "1Y", "All"].map((label) => (
+                <TouchableOpacity
+                  key={label}
+            onPress={() => setActiveRange(label)}
+            style={{
+              backgroundColor: activeRange === label ? COLORS.primaryLight : COLORS.surface,
+              borderRadius: BORDER_RADIUS.md,
+              paddingHorizontal: SPACING.sm,
+              paddingVertical: 4,
+              borderWidth: 1,
+              borderColor: activeRange === label ? COLORS.primary : COLORS.border,
+            }}
+                >
+                  <Text
+                    style={{
+                      fontSize: FONT_SIZES.xs,
+                      fontWeight: "600",
+                      color: activeRange === label ? COLORS.primary : COLORS.textMuted,
+                    }}
+                  >
+                    {label}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+
+          <Text style={styles.chartValue}>
+            {FormatUtils.formatCurrency(chartData.value, userProfile?.currency_code)}
+          </Text>
+          <Text style={styles.chartSub}>
+            Total Saved <Text style={{ color: COLORS.success }}>
+              +{FormatUtils.formatCurrency(chartData.change, userProfile?.currency_code)}
+            </Text>
+          </Text>
+
+          {/* Chart */}
+          <LineChart
+            data={{
+              labels: chartData.labels,
+              datasets: [{ data: chartData.data.length > 0 ? chartData.data : [0] }],
+            }}
+            width={screenWidth - (SPACING.lg * 2) - 32}
+            height={200}
+            withInnerLines={false}
+            withOuterLines={false}
+            chartConfig={{
+              backgroundColor: COLORS.surface,
+              backgroundGradientFrom: COLORS.surface,
+              backgroundGradientTo: COLORS.surface,
+              color: (opacity = 1) => COLORS.primary,
+              labelColor: (opacity = 1) => COLORS.textMuted,
+              strokeWidth: 3,
+              decimalPlaces: 0,
+              propsForDots: { 
+                r: "4",
+                strokeWidth: 2,
+                stroke: COLORS.primary,
+                fill: COLORS.surface,
+              },
+              propsForBackgroundLines: {
+                strokeWidth: 0,
+              },
+            }}
+            bezier
+            style={{ 
+              marginTop: SPACING.md, 
+              borderRadius: BORDER_RADIUS.lg,
+            }}
+          />
+        </View>
+
+        {/* Category Distribution */}
+        <View style={styles.chartCard}>
+          <Text style={[styles.chartTitle, { marginBottom: SPACING.md }]}>Top Categories</Text>
+
+          {categoryData.length === 0 ? (
+            <Text style={{ textAlign: 'center', color: COLORS.textMuted, marginVertical: SPACING.xl }}>
+              No data yet. Start adding goals!
+            </Text>
+          ) : (
+            <View>
+              {categoryData.map((item, index) => {
+                const colors = ['#00E0B8', '#A78BFA', '#FB923C', '#3B82F6', '#F472B6'];
+                return (
+                  <View key={item.category} style={styles.legendRow}>
+                    <View style={[styles.dot, { backgroundColor: colors[index % colors.length] }]} />
+                    <Text style={styles.legendText}>
+                      {item.category.charAt(0).toUpperCase() + item.category.slice(1)} — {item.percentage}%
+                    </Text>
+                    <Text style={[styles.legendText, { marginLeft: 'auto' }]}>
+                      {FormatUtils.formatCurrency(item.amount, userProfile?.currency_code)}
+                    </Text>
+                  </View>
+                );
+              })}
+            </View>
+          )}
+        </View>
+
+        {/* Encouragement Card */}
+        {completionRate > 50 && (
+          <View
+            style={{
+              backgroundColor: COLORS.primaryLight,
+              padding: SPACING.lg,
+              borderRadius: BORDER_RADIUS.lg,
+              alignItems: "center",
+              marginBottom: 40,
+              borderWidth: 1,
+              borderColor: COLORS.primary,
+            }}
+          >
+            <Ionicons name="trophy" size={32} color={COLORS.primary} />
+            <Text
+              style={{
+                fontSize: FONT_SIZES.lg,
+                fontWeight: "700",
+                color: COLORS.text,
+                marginTop: SPACING.sm,
+              }}
+            >
+              You're doing great!
+            </Text>
+            <Text
+              style={{
+                color: COLORS.textSecondary,
+                fontSize: FONT_SIZES.sm,
+                textAlign: "center",
+                marginTop: 4,
+              }}
+            >
+              You're {completionRate.toFixed(0)}% of the way to your goals!
+            </Text>
+          </View>
+        )}
+      </ScrollView>
+    </SafeAreaView>
   );
 }
-
-const styles = {
-  statCard: {
-    flex: 1,
-    backgroundColor: colors.surface,
-    borderRadius: 16,
-    padding: 16,
-    alignItems: "center",
-    marginRight: 10,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  cardLabel: { fontSize: 14, color: colors.textMuted },
-  cardValue: { fontSize: 20, fontWeight: "700", color: colors.text },
-  cardChange: { color: "green", fontSize: 13 },
-  chartCard: {
-    backgroundColor: colors.surface,
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 20,
-    borderColor: colors.border,
-    borderWidth: 1,
-  },
-  chartTitle: { fontSize: 16, fontWeight: "700", color: colors.text },
-  chartValue: {
-    fontSize: 22,
-    fontWeight: "700",
-    color: colors.text,
-  },
-  chartSub: { fontSize: 13, color: colors.textMuted, marginTop: 2 },
-  dot: { width: 10, height: 10, borderRadius: 5, marginRight: 6 },
-  legendRow: { flexDirection: "row", alignItems: "center", marginVertical: 2 },
-  legendText: { color: colors.textMuted, fontSize: 13 },
-};

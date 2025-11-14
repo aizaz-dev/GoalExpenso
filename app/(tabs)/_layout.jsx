@@ -1,27 +1,30 @@
-import { View, Text } from 'react-native'
-import { Tabs } from 'expo-router'
-import { Ionicons } from '@expo/vector-icons'
+import { View, Text } from 'react-native';
+import { Tabs } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { useTheme } from '../../contexts/ThemeContext';
+import { useNotifications } from '../../hooks/useNotifications';
 
 const TabsLayout = () => {
+  const { colors: COLORS } = useTheme();
+  const { unreadCount } = useNotifications();
+
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: '#1bb09fff',
-        tabBarInactiveTintColor: '#183a36ff',
+        tabBarActiveTintColor: COLORS.primary,
+        tabBarInactiveTintColor: COLORS.textMuted,
         tabBarStyle: {
-            backgroundColor:"white",
-            borderTopWidth: 1,
-            shadowColor: "#dddcdcff",
-            borderTopColor: "#e0e0e0ff",
-            height:60,
-            paddingTop: 5
+          backgroundColor: COLORS.surface,
+          borderTopWidth: 1,
+          borderTopColor: COLORS.border,
+          height: 60,
+          paddingTop: 5,
         },
         tabBarLabelStyle: {
-            fontSize: 12,
-            fontWeight: "600",
+          fontSize: 12,
+          fontWeight: "600",
         },
-        headerShown: false
-
+        headerShown: false,
       }}
     >
       <Tabs.Screen
@@ -33,7 +36,7 @@ const TabsLayout = () => {
           ),
         }}
       />
-         <Tabs.Screen
+      <Tabs.Screen
         name="stats"
         options={{
           title: "Stats",
@@ -52,16 +55,53 @@ const TabsLayout = () => {
         }}
       />
       <Tabs.Screen
+        name="notifications"
+        options={{
+          title: "Notifications",
+          tabBarIcon: ({ color, size }) => (
+            <View>
+              <Ionicons name="notifications-outline" color={color} size={size} />
+              {unreadCount > 0 && (
+                <View
+                  style={{
+                    position: 'absolute',
+                    right: -6,
+                    top: -3,
+                    backgroundColor: '#EF4444',
+                    borderRadius: 10,
+                    minWidth: 18,
+                    height: 18,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    paddingHorizontal: 4,
+                  }}
+                >
+                  <Text
+                    style={{
+                      color: 'white',
+                      fontSize: 10,
+                      fontWeight: '700',
+                    }}
+                  >
+                    {unreadCount > 99 ? '99+' : unreadCount}
+                  </Text>
+                </View>
+              )}
+            </View>
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="setting"
         options={{
-          title: "Setting",
+          title: "Settings",
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="settings-outline" color={color} size={size} />
           ),
         }}
       />
     </Tabs>
-  )
-}
+  );
+};
 
-export default TabsLayout
+export default TabsLayout;

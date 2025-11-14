@@ -1,6 +1,7 @@
 import { View, Text } from "react-native";
-import colors from "../constants/colors";
 import { Ionicons } from "@expo/vector-icons";
+import { useTheme } from "../contexts/ThemeContext";
+import { SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from "../constants/theme";
 
 export default function GoalCard({
   title,
@@ -10,27 +11,33 @@ export default function GoalCard({
   progress,
   icon,
 }) {
-  // Expo icon mapping
+  const { colors: COLORS } = useTheme();
+  
+  // Icon mapping for different goal categories
   const iconMap = {
     travel: "airplane-outline",
     car: "car-outline",
     home: "home-outline",
+    housing: "home-outline",
+    business: "briefcase-outline",
+    savings: "wallet-outline",
+    personal: "person-outline",
+    education: "school-outline",
+    religious: "heart-outline",
   };
 
-  const iconName = iconMap[icon] || "airplane-outline";
+  const iconName = iconMap[icon] || "flag-outline";
 
   return (
     <View
       style={{
-        backgroundColor: colors.surface,
-        borderRadius: 16,
-        padding: 16,
-        marginBottom: 15,
-        shadowColor: "#000",
-        shadowOpacity: 0.05,
-        shadowRadius: 5,
+        backgroundColor: COLORS.surface,
+        borderRadius: BORDER_RADIUS.lg,
+        padding: SPACING.lg,
+        marginBottom: SPACING.md,
         borderWidth: 1,
-        borderColor: colors.border,
+        borderColor: COLORS.border,
+        ...SHADOWS.sm,
       }}
     >
       {/* Header Row */}
@@ -39,29 +46,30 @@ export default function GoalCard({
           flexDirection: "row",
           justifyContent: "space-between",
           alignItems: "center",
-          marginBottom: 10,
+          marginBottom: SPACING.md,
         }}
       >
-        <View>
-          <Text style={{ fontSize: 16, fontWeight: "700", color: colors.text }}>
+        <View style={{ flex: 1 }}>
+          <Text style={{ fontSize: FONT_SIZES.lg, fontWeight: "700", color: COLORS.text, marginBottom: SPACING.xs }}>
             {title}
           </Text>
-          <Text style={{ color: colors.textMuted, fontSize: 13 }}>
+          <Text style={{ color: COLORS.textMuted, fontSize: FONT_SIZES.sm }}>
             Target: {target}
           </Text>
         </View>
 
         <View
           style={{
-            width: 36,
-            height: 36,
-            borderRadius: 18,
-            backgroundColor: colors.primaryLight,
+            width: 44,
+            height: 44,
+            borderRadius: BORDER_RADIUS.full,
+            backgroundColor: COLORS.primaryLight,
             alignItems: "center",
             justifyContent: "center",
+            marginLeft: SPACING.md,
           }}
         >
-          <Ionicons name={iconName} size={20} color={colors.primary} />
+          <Ionicons name={iconName} size={22} color={COLORS.primary} />
         </View>
       </View>
 
@@ -69,26 +77,31 @@ export default function GoalCard({
       <View
         style={{
           height: 8,
-          backgroundColor: colors.primaryLight,
-          borderRadius: 10,
+          backgroundColor: COLORS.border,
+          borderRadius: BORDER_RADIUS.full,
           overflow: "hidden",
-          marginBottom: 8,
+          marginBottom: SPACING.sm,
         }}
       >
         <View
           style={{
-            width: `${progress}%`,
-            backgroundColor: colors.primary,
+            width: `${Math.min(progress, 100)}%`,
+            backgroundColor: COLORS.primary,
             height: "100%",
-            borderRadius: 10,
+            borderRadius: BORDER_RADIUS.full,
           }}
         />
       </View>
 
       {/* Saved info */}
-      <Text style={{ color: colors.textMuted, fontSize: 13 }}>
-        ${saved.toLocaleString()} / ${total.toLocaleString()}
-      </Text>
+      <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+        <Text style={{ color: COLORS.textSecondary, fontSize: FONT_SIZES.sm, fontWeight: "600" }}>
+          {saved} / {total}
+        </Text>
+        <Text style={{ color: COLORS.primary, fontSize: FONT_SIZES.sm, fontWeight: "700" }}>
+          {Math.round(progress)}%
+        </Text>
+      </View>
     </View>
   );
 }

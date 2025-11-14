@@ -1,12 +1,16 @@
 import { View, Text } from "react-native";
 import { Svg, Circle } from "react-native-svg";
-import colors from "../constants/colors";
+import { useTheme } from "../contexts/ThemeContext";
 
-export default function ProgressCircle({ percentage = 75 }) {
-  const radius = 60;
+export default function ProgressCircle({ percentage = 75, size = 160 }) {
+  const { colors: COLORS } = useTheme();
+  
+  const svgSize = size;
+  const radius = (size / 2) - 10;
   const strokeWidth = 10;
   const circumference = 2 * Math.PI * radius;
-  const progress = (percentage / 100) * circumference;
+  const progress = (Math.min(percentage, 100) / 100) * circumference;
+  const center = size / 2;
 
   return (
     <View
@@ -16,38 +20,40 @@ export default function ProgressCircle({ percentage = 75 }) {
         marginBottom: 25,
       }}
     >
-      <Svg width={160} height={160}>
+      <Svg width={svgSize} height={svgSize}>
+        {/* Background circle */}
         <Circle
-          cx="80"
-          cy="80"
+          cx={center}
+          cy={center}
           r={radius}
-          stroke={colors.primaryLight}
+          stroke={COLORS.border}
           strokeWidth={strokeWidth}
           fill="none"
         />
+        {/* Progress circle */}
         <Circle
-          cx="80"
-          cy="80"
+          cx={center}
+          cy={center}
           r={radius}
-          stroke={colors.primary}
+          stroke={COLORS.primary}
           strokeWidth={strokeWidth}
           strokeDasharray={circumference}
           strokeDashoffset={circumference - progress}
           strokeLinecap="round"
           fill="none"
           rotation="-90"
-          origin="80,80"
+          origin={`${center},${center}`}
         />
       </Svg>
       <Text
         style={{
           position: "absolute",
-          fontSize: 28,
+          fontSize: size * 0.175,
           fontWeight: "700",
-          color: colors.text,
+          color: COLORS.primary,
         }}
       >
-        {percentage}%
+        {Math.round(percentage)}%
       </Text>
     </View>
   );

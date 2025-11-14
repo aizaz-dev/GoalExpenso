@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GoalExpenso Admin - Notification Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .connection-status {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 15px;
+        }
+
+        .status-connected {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-disconnected {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .card h2 {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .button {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .button-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .button-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .button-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .button-success:hover {
+            background: #059669;
+        }
+
+        .button-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .button-danger:hover {
+            background: #dc2626;
+        }
+
+        .button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-card h3 {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .stat-card .value {
+            font-size: 36px;
+            font-weight: 700;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border-left: 4px solid #10b981;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border-left: 4px solid #ef4444;
+        }
+
+        .alert-info {
+            background: #dbeafe;
+            color: #1e40af;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .user-list {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        .user-item {
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-item:last-child {
+            border-bottom: none;
+        }
+
+        .user-item:hover {
+            background: #f9fafb;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .user-details h4 {
+            color: #333;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .user-details p {
+            color: #666;
+            font-size: 12px;
+        }
+
+        .checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .quick-templates {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .template-card {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .template-card:hover {
+            border-color: #667eea;
+            background: #f9fafb;
+        }
+
+        .template-card h4 {
+            color: #333;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .template-card p {
+            color: #666;
+            font-size: 12px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-high {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge-medium {
+            background: #fed7aa;
+            color: #9a3412;
+        }
+
+        .badge-low {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .info-box {
+            background: #f0f9ff;
+            border-left: 4px solid #0ea5e9;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .info-box h3 {
+            color: #0c4a6e;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .info-box p {
+            color: #075985;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .info-box code {
+            background: #e0f2fe;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+
+        .config-section {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .config-section h3 {
+            color: #78350f;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🎯 GoalExpenso Admin Panel</h1>
+            <p>Send notifications to users and manage communication</p>
+            <div id="connectionStatus" class="connection-status status-disconnected">
+                🔴 Not Connected
+            </div>
+        </div>
+
+        <!-- Info Box -->
+        <div class="config-section">
+            <h3>⚡ Quick Setup</h3>
+            <p style="margin-bottom: 10px;">Enter your Supabase credentials below (found in your <code>.env</code> file):</p>
+            <div class="form-group">
+                <label for="supabaseUrl">Supabase URL</label>
+                <input type="url" id="supabaseUrl" placeholder="https://your-project.supabase.co">
+            </div>
+            <div class="form-group">
+                <label for="supabaseKey">Supabase Anon Key</label>
+                <input type="password" id="supabaseKey" placeholder="Your anon key">
+            </div>
+            <button class="button button-success" id="connectBtn">
+                🚀 Connect & Load Users
+            </button>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats">
+            <div class="stat-card">
+                <h3>Total Users</h3>
+                <div class="value" id="totalUsers">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>Selected Users</h3>
+                <div class="value" id="selectedUsers">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Notifications Sent</h3>
+                <div class="value" id="notificationsSent">0</div>
+            </div>
+        </div>
+
+        <!-- Alerts -->
+        <div id="successAlert" class="alert alert-success"></div>
+        <div id="errorAlert" class="alert alert-error"></div>
+        <div id="infoAlert" class="alert alert-info"></div>
+
+        <!-- Users Card -->
+        <div class="card">
+            <h2>👥 Select Users</h2>
+            <div class="button-group" style="margin-bottom: 15px;">
+                <button class="button button-primary" id="selectAllBtn">Select All</button>
+                <button class="button button-danger" id="deselectAllBtn">Deselect All</button>
+            </div>
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <p>Loading users...</p>
+            </div>
+            <div id="userList" class="user-list">
+                <p style="text-align: center; color: #666; padding: 20px;">Connect to Supabase to load users</p>
+            </div>
+        </div>
+
+        <!-- Notification Form Card -->
+        <div class="card">
+            <h2>📨 Send Notification</h2>
+            
+            <!-- Quick Templates -->
+            <label>Quick Templates (Click to use)</label>
+            <div class="quick-templates">
+                <div class="template-card" data-template="goal">
+                    <h4>🎯 Goal Progress <span class="badge badge-high">High</span></h4>
+                    <p>Motivate users with their goal progress</p>
+                </div>
+                <div class="template-card" data-template="reminder">
+                    <h4>📅 Savings Reminder <span class="badge badge-medium">Medium</span></h4>
+                    <p>Remind users to add to savings</p>
+                </div>
+                <div class="template-card" data-template="achievement">
+                    <h4>🏆 Achievement <span class="badge badge-high">High</span></h4>
+                    <p>Celebrate user milestones</p>
+                </div>
+                <div class="template-card" data-template="update">
+                    <h4>🔔 App Update <span class="badge badge-low">Low</span></h4>
+                    <p>Announce new features</p>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="notifType">Notification Type</label>
+                <select id="notifType" required>
+                    <option value="goal_update">🎯 Goal Update</option>
+                    <option value="budget_alert">💰 Budget Alert</option>
+                    <option value="transaction">💳 Transaction</option>
+                    <option value="reminder">🔔 Reminder</option>
+                    <option value="system">⚙️ System</option>
+                    <option value="achievement">🏆 Achievement</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="priority">Priority</label>
+                <select id="priority" required>
+                    <option value="high">🔴 High</option>
+                    <option value="medium">🟠 Medium</option>
+                    <option value="low">🟢 Low</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="title">Title</label>
+                <input type="text" id="title" placeholder="e.g., You're doing great!" required>
+            </div>
+
+            <div class="form-group">
+                <label for="message">Message</label>
+                <textarea id="message" placeholder="Write your message here..." required></textarea>
+            </div>
+
+            <div class="button-group">
+                <button class="button button-primary" id="sendBtn">
+                    📤 Send to Selected Users
+                </button>
+                <button class="button button-success" id="sendAllBtn">
+                    📢 Send to All Users
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        let supabaseClient = null;
+        let users = [];
+        let selectedUserIds = new Set();
+        let notificationsSentCount = 0;
+
+        // Templates
+        const templates = {
+            goal: {
+                type: 'goal_update',
+                priority: 'high',
+                title: '🎉 Amazing Progress!',
+                message: 'You\'re making great progress on your goals! Keep up the excellent work and you\'ll reach your targets in no time.'
+            },
+            reminder: {
+                type: 'reminder',
+                priority: 'medium',
+                title: '📅 Monthly Savings Reminder',
+                message: 'Don\'t forget to add to your savings this month! Every contribution brings you closer to your financial goals.'
+            },
+            achievement: {
+                type: 'achievement',
+                priority: 'high',
+                title: '🏆 Milestone Reached!',
+                message: 'Congratulations! You\'ve reached an important milestone. Your dedication to your financial goals is inspiring!'
+            },
+            update: {
+                type: 'system',
+                priority: 'low',
+                title: '🔔 New Features Available',
+                message: 'We\'ve added exciting new features to help you reach your goals faster. Check them out in the app!'
+            }
+        };
+
+        // Show alerts
+        function showAlert(type, message) {
+            const alertId = type === 'success' ? 'successAlert' : type === 'error' ? 'errorAlert' : 'infoAlert';
+            const alertEl = document.getElementById(alertId);
+            alertEl.textContent = message;
+            alertEl.style.display = 'block';
+            
+            setTimeout(() => {
+                alertEl.style.display = 'none';
+            }, 5000);
+        }
+
+        // Update connection status
+        function updateConnectionStatus(connected) {
+            const statusEl = document.getElementById('connectionStatus');
+            if (connected) {
+                statusEl.textContent = '🟢 Connected to Supabase';
+                statusEl.className = 'connection-status status-connected';
+            } else {
+                statusEl.textContent = '🔴 Not Connected';
+                statusEl.className = 'connection-status status-disconnected';
+            }
+        }
+
+        // Load users from Supabase
+        async function loadUsers() {
+            const url = document.getElementById('supabaseUrl').value.trim();
+            const key = document.getElementById('supabaseKey').value.trim();
+
+            if (!url || !key) {
+                showAlert('error', '❌ Please enter both Supabase URL and API Key');
+                return;
+            }
+
+            try {
+                // Save credentials to localStorage
+                localStorage.setItem('supabaseUrl', url);
+                localStorage.setItem('supabaseKey', key);
+
+                // Initialize Supabase client
+                supabaseClient = supabase.createClient(url, key);
+                updateConnectionStatus(true);
+
+                // Show loading
+                document.getElementById('loading').style.display = 'block';
+                document.getElementById('userList').innerHTML = '';
+
+                console.log('🔍 Attempting to fetch users from custom users table...');
+
+                // Try custom users table first
+                const { data: customUsers, error: customError } = await supabaseClient
+                    .from('users')
+                    .select('*');
+
+                console.log('📊 Custom users table result:', { data: customUsers, error: customError });
+
+                if (customError) {
+                    console.warn('⚠️ Error fetching from custom users table:', customError);
+                }
+
+                // If custom users table is empty or has error, try auth.users
+                if (!customUsers || customUsers.length === 0) {
+                    console.log('🔍 Custom users table is empty. Trying auth.users...');
+                    
+                    try {
+                        // Query auth.users via RPC or direct query
+                        const { data: authUsers, error: authError } = await supabaseClient
+                            .rpc('get_auth_users')
+                            .select('*');
+                        
+                        if (authError) {
+                            console.log('ℹ️ RPC get_auth_users not available, this is expected');
+                        } else {
+                            console.log('📊 Auth users result:', { data: authUsers });
+                        }
+                    } catch (err) {
+                        console.log('ℹ️ Could not query auth.users directly (expected)');
+                    }
+                }
+
+                // Check if we have any users from custom table
+                if (customUsers && customUsers.length > 0) {
+                    users = customUsers.map(user => ({
+                        id: user.id || user.auth_id,
+                        email: user.email,
+                        full_name: user.full_name || user.name || 'Unknown User',
+                        created_at: user.created_at,
+                        push_token: user.push_token || null
+                    }));
+                    
+                    console.log(`✅ Successfully fetched ${users.length} users from custom users table`);
+                    document.getElementById('totalUsers').textContent = users.length;
+                    renderUsers();
+                    showAlert('success', `✅ Successfully loaded ${users.length} users!`);
+                } else {
+                    // No users found in custom table
+                    console.log('⚠️ No users found in custom users table');
+                    
+                    document.getElementById('userList').innerHTML = `
+                        <div style="padding: 30px; text-align: center;">
+                            <p style="color: #f59e0b; font-weight: 600; margin-bottom: 15px; font-size: 18px;">⚠️ No Users Found</p>
+                            <p style="color: #666; font-size: 14px; margin-bottom: 20px;">
+                                Your "users" table exists but has no data.
+                            </p>
+                            <div style="background: #fef3c7; padding: 20px; border-radius: 8px; text-align: left; max-width: 500px; margin: 0 auto;">
+                                <p style="color: #78350f; font-weight: 600; margin-bottom: 10px;">💡 Quick Solutions:</p>
+                                <ol style="color: #78350f; font-size: 13px; line-height: 1.8; margin-left: 20px;">
+                                    <li>Sign up a user in your app first</li>
+                                    <li>Or run this SQL in Supabase to create a test user:</li>
+                                </ol>
+                                <pre style="background: #fff; padding: 10px; border-radius: 5px; margin-top: 10px; overflow-x: auto; font-size: 12px;">INSERT INTO users (email, full_name)
+VALUES ('test@example.com', 'Test User');</pre>
+                            </div>
+                            <p style="color: #666; font-size: 12px; margin-top: 20px;">
+                                Check browser console (F12) for detailed logs
+                            </p>
+                        </div>
+                    `;
+                    
+                    showAlert('info', '⚠️ No users found. Sign up in the app or add test users in Supabase.');
+                    users = [];
+                    document.getElementById('totalUsers').textContent = 0;
+                }
+
+            } catch (error) {
+                showAlert('error', `❌ Error: ${error.message}`);
+                updateConnectionStatus(false);
+                console.error('❌ Full error details:', error);
+                
+                document.getElementById('userList').innerHTML = `
+                    <div style="padding: 20px; text-align: center;">
+                        <p style="color: #ef4444; font-weight: 600; margin-bottom: 10px;">⚠️ Error Loading Users</p>
+                        <p style="color: #666; font-size: 14px; margin-bottom: 10px;">${error.message}</p>
+                        <p style="color: #666; font-size: 12px; margin-top: 15px;">
+                            <strong>Common Solutions:</strong><br>
+                            1. Run: ALTER TABLE users DISABLE ROW LEVEL SECURITY;<br>
+                            2. Check if users table exists<br>
+                            3. Verify your Supabase credentials
+                        </p>
+                    </div>
+                `;
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        // Render users list
+        function renderUsers() {
+            const userList = document.getElementById('userList');
+            
+            if (users.length === 0) {
+                userList.innerHTML = '<p style="text-align: center; color: #666; padding: 20px;">No users found</p>';
+                return;
+            }
+
+            userList.innerHTML = users.map(user => {
+                const initials = user.full_name ? user.full_name.split(' ').map(n => n[0]).join('').toUpperCase() : '?';
+                const isSelected = selectedUserIds.has(user.id);
+                const hasPushToken = user.push_token ? '📱' : '🔕';
+                const pushTooltip = user.push_token ? 'Push notifications enabled' : 'No push token';
+
+                return `
+                    <div class="user-item">
+                        <div class="user-info">
+                            <div class="user-avatar">${initials}</div>
+                            <div class="user-details">
+                                <h4>${user.full_name || 'Unknown User'} <span title="${pushTooltip}" style="font-size: 0.9em;">${hasPushToken}</span></h4>
+                                <p>${user.email}</p>
+                            </div>
+                        </div>
+                        <input 
+                            type="checkbox" 
+                            class="checkbox user-checkbox" 
+                            data-user-id="${user.id}"
+                            ${isSelected ? 'checked' : ''}
+                        >
+                    </div>
+                `;
+            }).join('');
+
+            // Add event listeners to checkboxes
+            document.querySelectorAll('.user-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    const userId = this.getAttribute('data-user-id');
+                    if (this.checked) {
+                        selectedUserIds.add(userId);
+                    } else {
+                        selectedUserIds.delete(userId);
+                    }
+                    updateSelectedCount();
+                });
+            });
+
+            updateSelectedCount();
+        }
+
+        // Select all users
+        function selectAllUsers() {
+            selectedUserIds = new Set(users.map(u => u.id));
+            renderUsers();
+        }
+
+        // Deselect all users
+        function deselectAllUsers() {
+            selectedUserIds.clear();
+            renderUsers();
+        }
+
+        // Update selected count
+        function updateSelectedCount() {
+            document.getElementById('selectedUsers').textContent = selectedUserIds.size;
+        }
+
+        // Use template
+        function useTemplate(templateName) {
+            const template = templates[templateName];
+            if (!template) return;
+
+            document.getElementById('notifType').value = template.type;
+            document.getElementById('priority').value = template.priority;
+            document.getElementById('title').value = template.title;
+            document.getElementById('message').value = template.message;
+
+            showAlert('info', '💡 Template loaded! You can customize it before sending.');
+        }
+
+        // Send push notification via Expo
+        async function sendPushNotification(pushToken, title, message, data = {}) {
+            try {
+                // Check if token is a real Expo push token or just a device token (Expo Go)
+                if (!pushToken.startsWith('ExponentPushToken[') && !pushToken.startsWith('ExpoPushToken[')) {
+                    console.log('⚠️ Device token detected (Expo Go mode) - skipping remote push, will use local notifications only');
+                    return { success: true, skipped: true, reason: 'Device token (Expo Go)' };
+                }
+
+                const response = await fetch('https://exp.host/--/api/v2/push/send', {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Accept-encoding': 'gzip, deflate',
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        to: pushToken,
+                        sound: 'default',
+                        title: title,
+                        body: message,
+                        data: data,
+                        priority: 'high',
+                        channelId: 'default',
+                    }),
+                });
+
+                const result = await response.json();
+                
+                if (result.data && result.data[0]) {
+                    const pushResult = result.data[0];
+                    if (pushResult.status === 'error') {
+                        console.error('Push notification error:', pushResult.message);
+                        return { success: false, error: pushResult.message };
+                    }
+                    return { success: true, ticket: pushResult.id };
+                }
+                
+                return { success: true };
+            } catch (error) {
+                console.error('Error sending push notification:', error);
+                return { success: false, error: error.message };
+            }
+        }
+
+        // Send notifications
+        async function sendNotifications() {
+            if (!supabaseClient) {
+                showAlert('error', '❌ Please connect to Supabase first');
+                return;
+            }
+
+            if (selectedUserIds.size === 0) {
+                showAlert('error', '❌ Please select at least one user');
+                return;
+            }
+
+            const type = document.getElementById('notifType').value;
+            const priority = document.getElementById('priority').value;
+            const title = document.getElementById('title').value.trim();
+            const message = document.getElementById('message').value.trim();
+
+            if (!title || !message) {
+                showAlert('error', '❌ Please fill in both title and message');
+                return;
+            }
+
+            try {
+                const sendBtn = document.getElementById('sendBtn');
+                sendBtn.disabled = true;
+                sendBtn.textContent = 'Sending...';
+
+                let successCount = 0;
+                let errorCount = 0;
+                let pushSuccessCount = 0;
+                let pushErrorCount = 0;
+
+                // Send notification to each selected user
+                for (const userId of selectedUserIds) {
+                    try {
+                        // 1. Insert notification into database (triggers in-app notification)
+                        const { error } = await supabaseClient
+                            .from('notifications')
+                            .insert({
+                                user_id: userId,
+                                type: type,
+                                priority: priority,
+                                title: title,
+                                message: message,
+                                is_read: false,
+                                is_deleted: false,
+                            });
+
+                        if (error) {
+                            console.error('Error sending to user:', userId, error);
+                            errorCount++;
+                        } else {
+                            successCount++;
+                            
+                            // 2. Get user's push token and send push notification
+                            const user = users.find(u => u.id === userId);
+                            if (user && user.push_token) {
+                                console.log('📱 Sending push notification to:', user.full_name, 'token:', user.push_token);
+                                const pushResult = await sendPushNotification(
+                                    user.push_token,
+                                    title,
+                                    message,
+                                    { type, priority, userId }
+                                );
+                                
+                                if (pushResult.success) {
+                                    if (pushResult.skipped) {
+                                        console.log('ℹ️ Push skipped (Expo Go mode) - in-app notification sent:', pushResult.reason);
+                                    } else {
+                                        pushSuccessCount++;
+                                        console.log('✅ Push notification sent successfully!');
+                                    }
+                                } else {
+                                    pushErrorCount++;
+                                    console.error('❌ Push notification failed:', pushResult.error);
+                                }
+                            } else {
+                                console.log('ℹ️ User has no push token:', user?.full_name || userId);
+                            }
+                        }
+
+                        // Small delay to avoid rate limiting
+                        await new Promise(resolve => setTimeout(resolve, 200));
+                    } catch (err) {
+                        console.error('Error processing user:', userId, err);
+                        errorCount++;
+                    }
+                }
+
+                notificationsSentCount += successCount;
+                document.getElementById('notificationsSent').textContent = notificationsSentCount;
+
+                if (successCount > 0) {
+                    let alertMessage = `✅ Successfully sent ${successCount} notification(s)!`;
+                    if (pushSuccessCount > 0) {
+                        alertMessage += ` 📱 ${pushSuccessCount} push notification(s) delivered!`;
+                    }
+                    if (errorCount > 0 || pushErrorCount > 0) {
+                        alertMessage += ` (${errorCount} DB errors, ${pushErrorCount} push errors)`;
+                    }
+                    showAlert('success', alertMessage);
+                    
+                    // Clear form
+                    document.getElementById('title').value = '';
+                    document.getElementById('message').value = '';
+                    deselectAllUsers();
+                } else {
+                    showAlert('error', '❌ Failed to send notifications. Please check console for details.');
+                }
+            } catch (error) {
+                showAlert('error', `❌ Error: ${error.message}`);
+                console.error('Error:', error);
+            } finally {
+                const sendBtn = document.getElementById('sendBtn');
+                sendBtn.disabled = false;
+                sendBtn.textContent = '📤 Send to Selected Users';
+            }
+        }
+
+        // Send to all users
+        async function sendToAll() {
+            if (!supabaseClient) {
+                showAlert('error', '❌ Please connect to Supabase first');
+                return;
+            }
+
+            if (users.length === 0) {
+                showAlert('error', '❌ No users loaded. Please load users first.');
+                return;
+            }
+
+            const confirmed = confirm(`Are you sure you want to send this notification to ALL ${users.length} users?`);
+            if (!confirmed) return;
+
+            // Select all users and send
+            selectAllUsers();
+            await sendNotifications();
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', () => {
+            // Load saved credentials
+            const savedUrl = localStorage.getItem('supabaseUrl');
+            const savedKey = localStorage.getItem('supabaseKey');
+            
+            if (savedUrl) document.getElementById('supabaseUrl').value = savedUrl;
+            if (savedKey) document.getElementById('supabaseKey').value = savedKey;
+
+            // Connect button
+            document.getElementById('connectBtn').addEventListener('click', loadUsers);
+
+            // Select/Deselect all buttons
+            document.getElementById('selectAllBtn').addEventListener('click', selectAllUsers);
+            document.getElementById('deselectAllBtn').addEventListener('click', deselectAllUsers);
+
+            // Template cards
+            document.querySelectorAll('.template-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    const templateName = this.getAttribute('data-template');
+                    useTemplate(templateName);
+                });
+            });
+
+            // Send buttons
+            document.getElementById('sendBtn').addEventListener('click', sendNotifications);
+            document.getElementById('sendAllBtn').addEventListener('click', sendToAll);
+
+            showAlert('info', '💡 Enter your Supabase credentials and click "Connect & Load Users" to get started');
+        });
+    </script>
+</body>
+</html>
