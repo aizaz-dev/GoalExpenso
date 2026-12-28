@@ -2,9 +2,7 @@
 
 > **Enterprise-Ready Financial Management App**
 
-[![Tests](https://github.com/yourusername/GoalExpenso/workflows/Test/badge.svg)](https://github.com/yourusername/GoalExpenso/actions)
-[![Coverage](https://codecov.io/gh/yourusername/GoalExpenso/branch/main/graph/badge.svg)](https://codecov.io/gh/yourusername/GoalExpenso)
-[![License](https://img.shields.io/badge/license-UNLICENSED-blue.svg)](LICENSE)
+![License](https://img.shields.io/badge/license-UNLICENSED-blue.svg)
 
 A modern, enterprise-grade React Native app for tracking financial goals, managing budgets, and monitoring savings progress.
 
@@ -47,7 +45,7 @@ A modern, enterprise-grade React Native app for tracking financial goals, managi
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/GoalExpenso.git
+git clone https://github.com/aizaz-dev/GoalExpenso.git
 cd GoalExpenso
 
 # Install dependencies
@@ -291,15 +289,14 @@ Contributions are welcome! Please follow these steps:
 
 ## 📝 License
 
-This project is UNLICENSED - see the [LICENSE](LICENSE) file for details.
+This project is UNLICENSED. All rights reserved.
 
 ---
 
 ## 📞 Support
 
 - **Documentation:** [docs/](docs/)
-- **Issues:** [GitHub Issues](https://github.com/yourusername/GoalExpenso/issues)
-- **Email:** your.email@example.com
+- **Issues:** [GitHub Issues](https://github.com/aizaz-dev/GoalExpenso/issues)
 
 ---
 
