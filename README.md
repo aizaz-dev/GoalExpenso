@@ -2,7 +2,6 @@
 
 > **Enterprise-Ready Financial Management App**
 
-[![Tests](https://github.com/aizaz-dev/GoalExpenso/workflows/Test/badge.svg)](https://github.com/aizaz-dev/GoalExpenso/actions)
 ![License](https://img.shields.io/badge/license-UNLICENSED-blue.svg)
 
 A modern, enterprise-grade React Native app for tracking financial goals, managing budgets, and monitoring savings progress.
